@@ -6,11 +6,19 @@ name: Build DragonStrapMac
 
 on:
   push:
+    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional: also create a GitHub Release with this tag (e.g. v1.19) holding the download. Leave empty for a plain build."
+        required: false
+        type: string
 
 jobs:
   build:
     runs-on: macos-14
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -44,3 +52,17 @@ jobs:
           name: DragonStrapMac-macOS
           path: build/DragonStrapMac.zip
           if-no-files-found: error
+
+      # Puts the zip on the repo's Releases page as a permanent download
+      # (tag push, or set release_tag when running the workflow manually).
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: DragonStrapMac ${{ inputs.release_tag || github.ref_name }}
+          files: build/DragonStrapMac.zip
+          body: |
+            Dragon Strap for macOS — universal (Apple silicon + Intel), ad-hoc signed.
+            Unzip and move `DragonStrap.app` to /Applications. If Gatekeeper blocks it, run:
+            `xattr -dr com.apple.quarantine DragonStrap.app`
