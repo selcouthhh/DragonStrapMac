@@ -82,6 +82,19 @@ jobs:
           ditto -c -k --keepParent "build/DragonStrap.app" "build/DragonStrapMac.zip"
           ls -lh build/DragonStrapMac.zip
 
+      - name: Build Mac KeyGen (universal) and zip it
+        run: |
+          set -euo pipefail
+          swift build -c release --package-path KeyGenMac --arch arm64
+          swift build -c release --package-path KeyGenMac --arch x86_64
+          mkdir -p keygen-out
+          lipo -create KeyGenMac/.build/arm64-apple-macosx/release/DragonStrapMacKeyGen KeyGenMac/.build/x86_64-apple-macosx/release/DragonStrapMacKeyGen -output keygen-out/DragonStrapMacKeyGen
+          chmod +x keygen-out/DragonStrapMacKeyGen
+          lipo -info keygen-out/DragonStrapMacKeyGen
+          codesign --force --sign - keygen-out/DragonStrapMacKeyGen
+          (cd keygen-out && ditto -c -k --keepParent DragonStrapMacKeyGen ../build/DragonStrapMacKeyGen.zip)
+          ls -lh build/DragonStrapMacKeyGen.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: DragonStrapMac-macOS
@@ -96,8 +109,13 @@ jobs:
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           name: DragonStrapMac ${{ inputs.release_tag || github.ref_name }}
-          files: build/DragonStrapMac.zip
+          files: |
+            build/DragonStrapMac.zip
+            build/DragonStrapMacKeyGen.zip
           body: |
             Dragon Strap for macOS — universal (Apple silicon + Intel), ad-hoc signed.
             Unzip and move `DragonStrap.app` to /Applications. If Gatekeeper blocks it, run:
             `xattr -dr com.apple.quarantine DragonStrap.app`
+
+            `DragonStrapMacKeyGen.zip` is the owner-only key generator for macOS
+            (same keys as the Windows KeyGen; needs ~/.ssh/dragonstrap-ec-private.pkcs8).

@@ -71,11 +71,28 @@ logs and settings stay separate, with the assigned account's jar written in
 before launch (plus the main-jar swap the Windows build uses for staggered
 launches).
 
-Licensing: same signed-key scheme and public keys as Windows (ECDSA
-v2/v4 license, v3/v5 premium, legacy RSA v1, signed revocation manifest).
-Machine binding uses this Mac's `IOPlatformUUID`, so keys must be minted
-for the Mac they run on — a Windows-machine key will (correctly) be
-rejected as tied to a different machine.
+Licensing: same signed-key scheme as Windows (ECDSA v2/v4 license, v3/v5
+premium, legacy RSA v1, signed revocation manifest). Keys are universal by
+default (your KeyGen's default), so Windows-minted keys activate on Mac;
+legacy machine-bound keys check against this Mac's `IOPlatformUUID` hash
+instead of the Windows MachineGuid, so a key bound to a Windows PC is
+correctly rejected.
+
+Key rotation note (Dec 2026 audit): the EC private key in
+`~/.ssh/dragonstrap-ec-private.pkcs8` on the owner PC no longer matches the
+public key originally embedded in the apps, so freshly minted keys failed
+verification in *both* apps. The Mac verifier now trusts **both** SPKIs
+(original + current minting key), so existing keys keep working and new
+keys verify. The Windows app needs the same second-SPKI addition.
+
+KeyGen for Mac (`KeyGenMac/`, shipped in each release as
+`DragonStrapMacKeyGen.zip`): CLI twin of the Windows KeyGen — same v4/v5
+payloads, generation/revocation state in `~/.ssh/dragonstrap-keygen-state.json`,
+same private key file. Copy `dragonstrap-ec-private.pkcs8` (and the state
+file, to keep generations in sync) into `~/.ssh/` on the Mac, then:
+`DragonStrapMacKeyGen 0` (permanent license), `DragonStrapMacKeyGen premium 0`,
+`machineid`, `verify`, `restrict-all` / `activate-all` / `restrict <key>`,
+`newkey`.
 
 ## Parity with the Windows build
 
