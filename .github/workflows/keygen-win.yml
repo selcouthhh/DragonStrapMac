@@ -1,0 +1,28 @@
+name: Build Mac KeyGen for Windows (owner only)
+
+# Manual-only build. The exe is uploaded as a workflow ARTIFACT for the repo
+# owner — it is NEVER published as a public Release asset.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish single-file exe
+        run: dotnet publish KeyGenWin/KeyGenWin.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o keygen-win-out
+
+      - name: Upload artifact (owner download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: DragonStrapMacKeyGen-Windows
+          path: keygen-win-out/DragonStrapMacKeyGen.exe
+          if-no-files-found: error

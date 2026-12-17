@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>DragonStrapMacKeyGen</AssemblyName>
+    <RootNamespace>DragonStrapMacKeyGen</RootNamespace>
+    <Version>1.0</Version>
+    <Product>Dragon Strap Mac KeyGen</Product>
+  </PropertyGroup>
+
+</Project>
