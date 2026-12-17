@@ -45,6 +45,9 @@ enum LicenseService {
             let out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
             if let r = out.range(of: "\"IOPlatformUUID\" = \""), let e = out[r.upperBound...].range(of: "\"") {
                 uuid = String(out[r.upperBound..<e.lowerBound])
+            } else if let m = try? NSRegularExpression(pattern: "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}").firstMatch(in: out, range: NSRange(out.startIndex..., in: out)),
+                      let rr = Range(m.range, in: out) {
+                uuid = String(out[rr])
             }
         }
         if uuid.isEmpty { uuid = ProcessInfo.processInfo.hostName }
@@ -196,14 +199,19 @@ enum LicenseService {
 
     static func keyHash(_ normalized: String) -> String { Util.sha256Hex(normalized) }
 
+    private static var lastFetchAttempt = Date.distantPast
+
     static func ensureRevocationLoaded(force: Bool = false) {
-        lock.lock(); let loaded = revokedLoaded; let at = revokedFetchedAt; lock.unlock()
+        lock.lock(); let loaded = revokedLoaded; let at = revokedFetchedAt; let lastTry = lastFetchAttempt; lock.unlock()
         if loaded && !force && Date().timeIntervalSince(at) < 6 * 3600 { return }
+        // Throttle failed fetches so an offline Mac doesn't stall every key check.
+        if !loaded && !force && Date().timeIntervalSince(lastTry) < 60 { return }
+        lock.lock(); lastFetchAttempt = Date(); lock.unlock()
         if !loaded, let data = FileManager.default.contents(atPath: revocationFile),
            let text = String(data: data, encoding: .utf8) {
             tryApplyRevocation(text, persist: false)
         }
-        if let r = try? Net.requestRaw(url: revocationUrl), r.status == 200, let text = String(data: r.data, encoding: .utf8) {
+        if let r = try? Net.requestRaw(url: revocationUrl, timeout: 8), r.status == 200, let text = String(data: r.data, encoding: .utf8) {
             tryApplyRevocation(text, persist: true)
         }
     }

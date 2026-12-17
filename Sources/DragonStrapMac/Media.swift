@@ -100,7 +100,7 @@ enum SoundsService {
             let replaced = FileManager.default.fileExists(atPath: modFile) && cfg.sounds[slot.id] != nil
             let size = replaced ? ((try? FileManager.default.attributesOfItem(atPath: modFile)[.size] as? NSNumber)?.int64Value ?? 0) : 0
             return ["id": slot.id, "file": slot.file, "label": slot.label,
-                    "ext": (slot.file as NSString).pathExtension,
+                    "ext": "." + (slot.file as NSString).pathExtension,
                     "originalExists": FileManager.default.fileExists(atPath: original),
                     "originalPath": original, "replaced": replaced,
                     "replacement": replaced ? (cfg.sounds[slot.id] ?? slot.file) : "",

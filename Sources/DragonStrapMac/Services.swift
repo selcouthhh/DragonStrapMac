@@ -102,7 +102,9 @@ enum FlagsService {
     static func applyToTargets(_ obj: JD, _ version: VersionEntry) -> Bool {
         if obj.isEmpty { return false }
         var ok = false
-        for target in [clientTargetPath(version), AppPaths.robloxPrefsFlags] where !target.isEmpty {
+        var targets = [clientTargetPath(version)]
+        if version.hasPlayer { targets.append(AppPaths.robloxPrefsFlags) }
+        for target in targets where !target.isEmpty {
             do {
                 let dir = (target as NSString).deletingLastPathComponent
                 try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)

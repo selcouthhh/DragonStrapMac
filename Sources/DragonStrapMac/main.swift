@@ -393,7 +393,13 @@ final class MainWindowController: NSObject, WKScriptMessageHandler, WKNavigation
             SocialService.resetCache()
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    _ = try AccountsService.saveCurrent()
+                    do {
+                        _ = try AccountsService.saveCurrent()
+                    } catch {
+                        // Jar write/parse hiccup: fall back to saving the captured cookie itself.
+                        let netscape = "#HttpOnly_.roblox.com\tTRUE\t/\tTRUE\t0\t.ROBLOSECURITY\t" + security
+                        _ = try AccountsService.saveNetscape(netscape, makeActive: true)
+                    }
                     _ = try SocialService.auth(security)
                     Events.push("social/login", true, "Signed in to Roblox")
                 } catch {

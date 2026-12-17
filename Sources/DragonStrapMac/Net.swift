@@ -19,7 +19,7 @@ enum Net {
         var data: Data
     }
 
-    static func requestRaw(url: String, cookie: String = "", method: String = "GET", body: String? = nil, csrf: String? = nil) throws -> RawResponse {
+    static func requestRaw(url: String, cookie: String = "", method: String = "GET", body: String? = nil, csrf: String? = nil, timeout: TimeInterval = 25) throws -> RawResponse {
         guard let u = URL(string: url) else { throw fail("Bad URL: " + url) }
         var req = URLRequest(url: u)
         req.httpMethod = method
@@ -34,7 +34,7 @@ enum Net {
         }
         let sem = DispatchSemaphore(value: 0)
         var result: Result<RawResponse, Error>?
-        let task = session().dataTask(with: req) { data, resp, err in
+        let task = session(timeout: timeout).dataTask(with: req) { data, resp, err in
             if let err = err { result = .failure(err); sem.signal(); return }
             let http = resp as? HTTPURLResponse
             var hdrs: [String: String] = [:]

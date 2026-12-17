@@ -301,8 +301,9 @@ enum InstancesService {
                     _ = try setAccount(cfg, s, userId)
                     entry = find(cfg, s)
                 }
-                _ = try launchWithUri(cfg, entry!.name, uri)
-                launched.append(entry!.name)
+                guard let ent = entry else { throw fail("Could not create that instance.") }
+                _ = try launchWithUri(cfg, ent.name, uri)
+                launched.append(ent.name)
             } catch let e as DSFailure {
                 failed.append(["name": jstr(account, "username"), "message": e.message] as JD)
             } catch {
