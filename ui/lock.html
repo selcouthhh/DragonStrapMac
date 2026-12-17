@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Dragon Strap — License</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #0a0805; --panel: #120d07; --line: #2b2113; --line-2: #4a3a1e;
+      --text: #f0e9da; --muted: #b3a284; --dim: #7d6f52; --gold: #c9a24d;
+      --serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: radial-gradient(900px 520px at 80% -10%, rgba(201,162,77,.12), transparent 60%), var(--bg);
+      color: var(--text); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+      -webkit-user-select: none; user-select: none;
+    }
+    .gold-art { filter: sepia(1) saturate(2.1) hue-rotate(-12deg) brightness(.82) contrast(1.06); }
+    .card {
+      width: min(440px, 100%); background: linear-gradient(180deg, rgba(201,162,77,.05), transparent 55%), var(--panel);
+      border: 1px solid rgba(201,162,77,.3); border-radius: 16px; padding: 34px 32px 28px; text-align: center;
+      box-shadow: 0 24px 70px rgba(0,0,0,.6);
+    }
+    .logo { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line-2); box-shadow: 0 0 34px rgba(201,162,77,.2); }
+    h1 { font-family: var(--serif); font-size: 28px; font-weight: 600; margin: 16px 0 2px; color: #f4ecd8; }
+    .brand { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+    p.sub { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 10px 0 20px; }
+    label.field { display: block; text-align: left; font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--dim); font-weight: 700; margin-bottom: 6px; }
+    textarea {
+      width: 100%; min-height: 78px; resize: vertical; background: #0e0b07; color: var(--text);
+      border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; font-size: 12px;
+      font-family: "Cascadia Code", Consolas, monospace; outline: 0; line-height: 1.5;
+    }
+    textarea:focus { border-color: rgba(201,162,77,.6); box-shadow: 0 0 0 3px rgba(201,162,77,.12); }
+    button {
+      margin-top: 14px; width: 100%; border: 1px solid rgba(232,207,138,.55); cursor: pointer;
+      background: linear-gradient(180deg, #dcbc66, #b08a35); color: #171006; font-weight: 700;
+      font-size: 13px; border-radius: 10px; padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(201,162,77,.22), inset 0 1px 0 rgba(255,244,214,.5);
+    }
+    button:hover { filter: brightness(1.07); }
+    button:disabled { opacity: .55; cursor: default; }
+    .error { display: none; margin-top: 12px; font-size: 12px; color: #ff97a3; line-height: 1.5; }
+    .error.show { display: block; }
+    .credit { margin-top: 18px; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); }
+    .spinner { display: none; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .spinner.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo gold-art" src="dragon.png" alt="" draggable="false" />
+    <div class="brand" style="margin-top:14px">Dragon Strap</div>
+    <h1>License required</h1>
+    <p class="sub">Dragon Strap is locked to a license key issued by selcouth. Paste your key below to unlock.</p>
+    <label class="field" for="licenseKey">License key</label>
+    <textarea id="licenseKey" spellcheck="false" autocomplete="off" placeholder="Paste key here"></textarea>
+    <button id="activateBtn" type="button">Unlock Dragon Strap</button>
+    <div class="spinner" id="spinner">Checking key…</div>
+    <div class="error" id="errorText"></div>
+    <div class="credit">by selcouth</div>
+  </div>
+  <script>
+    (() => {
+      const bridge = window.chrome && window.chrome.webview ? window.chrome.webview : null;
+      const input = document.getElementById('licenseKey');
+      const button = document.getElementById('activateBtn');
+      const error = document.getElementById('errorText');
+      const spinner = document.getElementById('spinner');
+      const pending = new Map();
+      let requestId = 0;
+      function send(type, payload = {}) {
+        return new Promise((resolve, reject) => {
+          const id = ++requestId;
+          pending.set(id, { resolve, reject });
+          bridge.postMessage(JSON.stringify({ id, type, payload }));
+          setTimeout(() => {
+            if (!pending.has(id)) return;
+            pending.delete(id);
+            reject(new Error('Dragon Strap did not answer in time.'));
+          }, 15000);
+        });
+      }
+      if (bridge) {
+        bridge.addEventListener('message', (event) => {
+          const message = event.data;
+          if (!message || typeof message !== 'object') return;
+          const slot = pending.get(message.id);
+          if (!slot) return;
+          pending.delete(message.id);
+          if (message.ok) slot.resolve(message.data); else slot.reject(new Error(message.error || 'Rejected.'));
+        });
+      }
+      async function refresh() {
+        if (!bridge) return;
+        try { await send('license/status'); } catch (e) { /* host will navigate on success */ }
+      }
+      async function activate() {
+        const key = input.value.trim();
+        error.classList.remove('show');
+        if (!key) { error.textContent = 'Paste your license key first.'; error.classList.add('show'); return; }
+        button.disabled = true;
+        spinner.classList.add('show');
+        try {
+          const data = await send('license/activate', { key });
+          if (!data.activated) throw new Error(data.message || 'That key was rejected.');
+          spinner.textContent = data.message || 'Unlocked. Welcome.';
+          // Host navigates to the app on success.
+        } catch (e) {
+          error.textContent = e.message;
+          error.classList.add('show');
+          spinner.classList.remove('show');
+          button.disabled = false;
+        }
+      }
+      button.addEventListener('click', activate);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) activate(); });
+      refresh();
+    })();
+  </script>
+</body>
+</html>

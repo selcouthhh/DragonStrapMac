@@ -1,0 +1,46 @@
+name: Build DragonStrapMac
+
+# Builds DragonStrap.app on a macOS runner (no local Mac needed) and uploads
+# it as a workflow artifact you can download from the Actions tab.
+# Push this folder to GitHub as a repo root and it runs on every push.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Build app bundle (arm64 via build.sh)
+        run: ./build.sh
+
+      - name: Make the binary universal (arm64 + x86_64)
+        run: |
+          set -euo pipefail
+          swift build -c release --arch x86_64
+          ARM_BIN=".build/arm64-apple-macosx/release/DragonStrapMac"
+          X86_BIN=".build/x86_64-apple-macosx/release/DragonStrapMac"
+          APP_BIN="build/DragonStrap.app/Contents/MacOS/DragonStrapMac"
+          lipo -create "$ARM_BIN" "$X86_BIN" -output /tmp/DragonStrapMac-universal
+          cp /tmp/DragonStrapMac-universal "$APP_BIN"
+          chmod +x "$APP_BIN"
+          lipo -info "$APP_BIN"
+          codesign --force --deep --sign - "build/DragonStrap.app"
+
+      - name: Zip the app
+        run: |
+          set -euo pipefail
+          ditto -c -k --keepParent "build/DragonStrap.app" "build/DragonStrapMac.zip"
+          ls -lh build/DragonStrapMac.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DragonStrapMac-macOS
+          path: build/DragonStrapMac.zip
+          if-no-files-found: error

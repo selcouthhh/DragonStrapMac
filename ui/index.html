@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Dragon Strap</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Boot screen -->
+  <div class="splash" id="splash">
+    <div class="splash-stage">
+      <img class="splash-logo" src="dragon.png" alt="Dragon Strap" draggable="false" />
+      <div class="splash-title">Dragon Strap</div>
+      <div class="splash-progress" id="splashProgress" role="progressbar" aria-label="Starting Dragon Strap"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i id="splashBar"></i>
+      </div>
+      <p class="splash-status" id="splashStatus">Loading 0%</p>
+      <p class="splash-credit">by selcouth</p>
+    </div>
+  </div>
+  <script>
+    // Splash failsafe: if app.js ever fails to load, never trap the user here.
+    setTimeout(function () {
+      var s = document.getElementById('splash');
+      if (s && !s.classList.contains('hide')) {
+        s.classList.add('hide');
+        document.body.classList.add('revealed');
+        setTimeout(function () { s.remove(); }, 420);
+      }
+    }, 5000);
+  </script>
+
+  <div class="app-shell" id="shell">
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-left">
+        <div class="brand-wrap">
+          <button class="brand" id="brandMenu" type="button" aria-haspopup="menu"
+                  aria-expanded="false" aria-controls="brandPop">
+            <img class="brand-logo" src="logo.png" alt="" draggable="false" />
+            <span class="brand-name">Dragon <b>Strap</b></span>
+            <svg class="brand-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div class="brand-pop" id="brandPop" role="menu" hidden>
+            <a class="brand-pop-item" role="menuitem" href="https://discord.gg/W4w29mZhVS"
+               target="_blank" rel="noreferrer noopener">
+              <span class="brand-pop-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286Zm-12.2967 10.9614c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+                </svg>
+              </span>
+              <span class="brand-pop-text">
+                <strong>Discord</strong>
+                <span>Join the Dragon Strap server</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <span class="titlebar-chip" id="titlebarVersion">v…</span>
+      </div>
+
+      <div class="titlebar-right">
+        <div class="account-wrap">
+          <button class="account-chip" id="accountChip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="accountPop">
+            <img id="accountChipImg" alt="" hidden />
+            <span id="accountChipText">Account</span>
+            <svg class="brand-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <div class="account-pop" id="accountPop" role="menu" hidden>
+            <div class="account-pop-head">
+              <img id="accountPopImg" alt="" hidden />
+              <span class="account-pop-initials" id="accountPopText">?</span>
+              <div class="account-pop-id">
+                <strong id="accountPopName">Not signed in</strong>
+                <span id="accountPopHandle">Sign in to Roblox once, then save the account.</span>
+              </div>
+            </div>
+            <div class="account-switch-label">Switch account</div>
+            <div class="account-switch-list" id="accountSwitchList"></div>
+            <button class="account-pop-item" type="button" id="accountPopAdd">Add current account</button>
+            <button class="account-pop-item" type="button" id="accountPopSettings">Account settings</button>
+            <button class="account-pop-item is-danger" type="button" id="accountPopSignOut">Sign out</button>
+            <p class="account-pop-credit">Dragon Strap by selcouth</p>
+          </div>
+        </div>
+        <div class="window-buttons">
+          <button class="win-btn" id="btnMinimize" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+          </button>
+          <button class="win-btn" id="btnMaximize" title="Maximize" aria-label="Maximize">
+            <svg class="icon-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" /></svg>
+            <svg class="icon-restore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9z" /><path d="M5 15V4h11" /></svg>
+          </button>
+          <button class="win-btn win-btn-close" id="btnClose" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workarea">
+      <aside class="sidebar" aria-label="Navigation">
+        <div class="side-brand">
+          <img class="side-brand-img gold-art" src="dragon.png" alt="" draggable="false" />
+          <div class="side-brand-name">Dragon <span>Strap</span></div>
+          <div class="side-brand-rule" aria-hidden="true"><i></i></div>
+        </div>
+        <button class="update-prompt" id="updateAvailableBtn" type="button" hidden>
+          <span class="update-prompt-dot" aria-hidden="true"></span>
+          <span class="update-prompt-text"><strong>Update available</strong><span id="updateAvailableVer">New version ready</span></span>
+          <span class="update-prompt-action" id="updateAvailableAction">Update</span>
+        </button>
+        <nav class="tabs" role="tablist" aria-label="Sections">
+          <span class="side-label">Command</span>
+          <button class="tab" role="tab" data-tab="launch" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 5.5 19 12 8 18.5V5.5Z" />
+            </svg>
+            <span>Launch</span>
+          </button>
+          <button class="tab" role="tab" data-tab="setups" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3.2 14.4 8.6l5.9.7-4.3 4 1.1 5.8L12 16.3 6.9 19.1 8 13.3l-4.3-4 5.9-.7L12 3.2Z" />
+            </svg>
+            <span>Setups</span>
+          </button>
+          <button class="tab" role="tab" data-tab="fastflags" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 21V4" />
+              <path d="M5 4h13l-2.5 4L18 12H5" />
+            </svg>
+            <span>FastFlags</span>
+          </button>
+          <button class="tab" role="tab" data-tab="optimize" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2.5 5 13.6h5.4L9.6 21.5 18.5 10h-5.6l.1-7.5Z" />
+            </svg>
+            <span>Optimize</span>
+          </button>
+          <button class="tab" role="tab" data-tab="mods" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="7" height="7" rx="1.6" />
+              <rect x="13" y="4" width="7" height="7" rx="1.6" />
+              <rect x="4" y="13" width="7" height="7" rx="1.6" />
+              <rect x="13" y="13" width="7" height="7" rx="1.6" />
+            </svg>
+            <span>Mods</span>
+          </button>
+          <button class="tab" role="tab" data-tab="versions" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z" />
+              <path d="m3 12 9 4.5 9-4.5" />
+              <path d="m3 16.5 9 4.5 9-4.5" />
+            </svg>
+            <span>Versions</span>
+          </button>
+          <button class="tab" role="tab" data-tab="instances" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3.5" width="7.5" height="7.5" rx="1.6" />
+              <rect x="13.5" y="3.5" width="7.5" height="7.5" rx="1.6" />
+              <rect x="3" y="13" width="7.5" height="7.5" rx="1.6" />
+              <path d="M17.2 13.2v7.2M13.6 16.8h7.2" />
+            </svg>
+            <span>Multi Instances</span>
+          </button>
+          <button class="tab" role="tab" data-tab="settings" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M12 3v2.2M12 18.8V21M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M3 12h2.2M18.8 12H21M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+            </svg>
+            <span>Settings</span>
+          </button>
+          <button class="tab" role="tab" data-tab="premium" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 17.5 2.8 8.5 7.5 12 12 5.5 16.5 12 21.2 8.5 20 17.5H4Z" />
+              <path d="M4 20.5h16" />
+            </svg>
+            <span>Premium</span>
+            <span class="premium-badge" id="premiumBadge" hidden>PRO</span>
+          </button>
+
+          <span class="side-label">Community</span>
+          <button class="rail-btn" data-rail="games" title="Games">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.2 8h9.6a4 4 0 0 1 3.7 5.5l-.8 2.1A2.3 2.3 0 0 1 15.6 17L14.2 15.6h-4.4L8.4 17a2.3 2.3 0 0 1-4.2-1.4l-.8-2.1A4 4 0 0 1 7.2 8Z" />
+              <path d="M8 11v2.2M6.9 12.1h2.2" />
+            </svg>
+            <span>Games</span>
+          </button>
+          <button class="rail-btn" data-rail="friends" title="Friends">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.2" />
+              <path d="M3.2 20c0-3.3 2.6-5.6 5.8-5.6s5.8 2.3 5.8 5.6" />
+              <path d="M16 5.3a3 3 0 0 1 0 5.4M18.4 19.9c0-2.4-.8-4.1-2.3-5" />
+            </svg>
+            <span>Friends</span>
+          </button>
+          <button class="rail-btn" data-rail="groups" title="Groups">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="7.6" r="2.9" />
+              <circle cx="5.4" cy="10.4" r="2.2" />
+              <circle cx="18.6" cy="10.4" r="2.2" />
+              <path d="M7.4 20c0-3 2-5 4.6-5s4.6 2 4.6 5" />
+            </svg>
+            <span>Groups</span>
+          </button>
+          <button class="rail-btn" data-rail="store" title="Versions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 1.9-1.5L20 7.6H5.6" />
+              <circle cx="9.4" cy="19.2" r="1.3" />
+              <circle cx="17.2" cy="19.2" r="1.3" />
+            </svg>
+            <span>Clients</span>
+          </button>
+          <button class="tab" role="tab" data-tab="servers" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="7" rx="2" />
+              <rect x="3" y="13" width="18" height="7" rx="2" />
+              <path d="M7 7.5h.01M7 16.5h.01" />
+            </svg>
+            <span>Servers</span>
+          </button>
+          <button class="tab" role="tab" data-tab="server" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="15.5" r="4.5" />
+              <path d="m11.2 12.3 8.3-8.3M17 4.5l2.5 2.5M14.5 7l2 2" />
+            </svg>
+            <span>Private Server</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <button class="rail-avatar" id="railAvatar" type="button" title="Roblox profile" aria-label="Roblox profile">
+            <img id="railAvatarImg" alt="" hidden />
+            <span id="railAvatarText">DS</span>
+          </button>
+          <div class="avatar-copy">
+            <strong>Your profile</strong>
+            <span>Account &amp; logins</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content" id="content">
+        <!-- Launch -->
+        <section class="view view-page view-home" data-view="launch" id="viewLaunch" hidden>
+          <div class="home">
+            <div class="home-main">
+              <section class="home-hero">
+                <img class="home-hero-art gold-art" src="dragon.png" alt="" draggable="false" />
+                <div class="home-hero-body">
+                  <span class="home-hero-kicker">Welcome to Strap</span>
+                  <h1 id="launchGreeting">Roblox Player</h1>
+                  <p id="launchSubtitle">Pick a version in Mods, then launch.</p>
+                  <div class="home-hero-actions">
+                    <button class="btn btn-primary btn-lg home-play" id="launchBtn">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 5.5 19 12 8 18.5V5.5Z" fill="currentColor" stroke="none" />
+                      </svg>
+                      Launch Player
+                    </button>
+                    <button class="btn btn-ghost btn-lg" id="studioBtn" type="button">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8.6 15.2 12 8.8l3.4 6.4" />
+                        <path d="M9.6 13.4h4.8" />
+                      </svg>
+                      Launch Studio
+                    </button>
+                    <button class="btn btn-ghost btn-lg" id="rejoinBtn" type="button" title="Close Roblox and rejoin the last place/server you joined from Dragon Strap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 11a8 8 0 1 0-2.3 6.4" /><path d="M20 4.5V11h-6.4" />
+                      </svg>
+                      Rejoin
+                    </button>
+                    <span class="home-hero-version" id="launchVersionTag">No version</span>
+                    <div class="version-picker">
+                      <button class="home-hero-version version-picker-btn" id="versionPickerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="versionPickerMenu" title="Switch Roblox version">
+                        <span>Select version</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                      </button>
+                      <div class="version-picker-menu" id="versionPickerMenu" role="listbox" hidden></div>
+                    </div>
+                    <select id="instanceSelect" class="opt-select" style="width:auto" aria-label="Instance to launch">
+                      <option value="main">Main instance</option>
+                    </select>
+                  </div>
+                  <div class="launch-tags">
+                    <span class="tag" id="launchModsTag">0 mods active</span>
+                    <span class="tag" id="launchFlagsTag">0 flags</span>
+                  </div>
+                  <div class="join-row">
+                    <label class="search join-search">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                      </svg>
+                      <input id="joinInput" type="text" placeholder="Place ID or roblox.com/games link" autocomplete="off" spellcheck="false" aria-label="Place ID or game link" />
+                    </label>
+                    <button class="btn btn-ghost" id="joinBtn" type="button">Join place</button>
+                  </div>
+                  <p class="join-hint">Mods and FastFlags are applied to the selected Player install before it opens.</p>
+                </div>
+              </section>
+
+              <div class="stat-grid">
+                <div class="card stat stat-a">
+                  <span class="stat-label">Client version</span>
+                  <strong id="statVersion">—</strong>
+                  <span class="stat-meta" id="statVersionMeta">Not detected</span>
+                </div>
+                <div class="card stat stat-b">
+                  <span class="stat-label">Active mods</span>
+                  <strong id="statMods">0 / 4</strong>
+                  <span class="stat-meta">Toggle them in the Mods tab</span>
+                </div>
+                <div class="card stat stat-c">
+                  <span class="stat-label">FastFlags</span>
+                  <strong id="statFlags">0</strong>
+                  <span class="stat-meta" id="statFlagsMeta">Not saved yet</span>
+                </div>
+              </div>
+
+              <section class="home-block">
+                <header class="home-block-head">
+                  <h2>Recently played</h2>
+                  <button class="chip" type="button" id="homeGamesRefresh">Refresh</button>
+                </header>
+                <div class="home-games" id="homeGames"></div>
+              </section>
+
+              <section class="home-block">
+                <header class="home-block-head">
+                  <h2>New on the Catalog</h2>
+                  <button class="chip" type="button" id="catalogRefresh">Refresh</button>
+                </header>
+                <div class="catalog-grid" id="catalogGrid"><p class="ff-empty">Loading catalog…</p></div>
+              </section>
+            </div>
+
+            <aside class="home-side">
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Friends</h2>
+                  <span class="home-side-meta" id="homeFriendsMeta"></span>
+                </div>
+                <div class="home-friends" id="homeFriends"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Active mods</h2>
+                  <span class="home-side-meta" id="homeModsMeta"></span>
+                </div>
+                <div class="home-mods" id="homeMods"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Setups -->
+        <section class="view view-page view-setups" data-view="setups" id="viewSetups" hidden>
+          <div class="page">
+            <header class="page-head setups-head">
+              <div>
+                <h1>Setups</h1>
+                <p>Curated combos of optimizations, window settings and mods. Apply one and launch — every value is written for real.</p>
+              </div>
+              <div class="setups-head-actions">
+                <button class="btn btn-ghost" type="button" id="setupsRefresh">Refresh</button>
+                <button class="btn btn-primary" type="button" id="setupsSaveCurrent">Save current as setup</button>
+              </div>
+            </header>
+            <div class="setup-grid" id="setupsGrid"></div>
+            <p class="opt-empty" id="setupsEmpty" hidden>No setups yet.</p>
+          </div>
+        </section>
+
+        <!-- FastFlags -->
+        <section class="view view-page" data-view="fastflags" id="viewFastflags" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>FastFlags</h1>
+                <p>Every flag in the current Roblox client. Add the ones you want, set a value, and they are written to
+                   ClientAppSettings.json when Roblox launches with the FastFlags mod on — and applied live into the
+                   running client when you launch Player from Dragon Strap or press Apply to running Roblox.</p>
+              </div>
+              <div class="setups-head-actions">
+                <button class="btn btn-ghost" type="button" id="ffRefreshCatalog">Update flag list</button>
+                <button class="btn btn-ghost" type="button" id="ffApplyMemory">Apply to running Roblox</button>
+                <button class="btn btn-primary" type="button" id="ffWriteNow">Write flags now</button>
+              </div>
+            </header>
+
+            <p class="ff-meta" id="ffCatalogMeta">Loading flag list…</p>
+
+            <section class="card ff-my">
+              <div class="ff-my-head">
+                <h3>Your flags</h3>
+                <span class="ff-count" id="ffMyCount">0</span>
+                <span class="spacer"></span>
+                <input class="ff-custom-name" id="ffCustomName" type="text" placeholder="FFlagCustomName" spellcheck="false" aria-label="Custom flag name" />
+                <input class="ff-custom-value" id="ffCustomValue" type="text" placeholder="value" spellcheck="false" aria-label="Custom flag value" />
+                <button class="chip" type="button" id="ffAddCustom">Add flag</button>
+                <button class="chip chip-danger" type="button" id="ffRemoveAll">Remove all</button>
+              </div>
+              <div class="ff-my-filter">
+                <label class="search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                  </svg>
+                  <input id="ffMySearch" type="search" placeholder="Filter your flags..." autocomplete="off" spellcheck="false" aria-label="Filter your flags" />
+                </label>
+              </div>
+              <div id="ffMyList"></div>
+            </section>
+
+            <section class="card ff-io">
+              <h3>Import / export</h3>
+              <p class="ff-io-note">Paste a Bloxstrap or FFM flag list, or import one from a file. Export saves your current flags as JSON you can share or reload later.</p>
+              <textarea class="import-area" id="ffImportText" placeholder='{"FFlagExample": true, "DFIntExample": 240}' spellcheck="false" aria-label="Paste flags JSON to import"></textarea>
+              <div class="ff-io-actions">
+                <button class="btn btn-primary btn-sm" type="button" id="ffImportMerge">Import (merge)</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="ffImportReplace">Replace all</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="ffImportFile">Import from file...</button>
+                <span class="spacer"></span>
+                <button class="btn btn-ghost btn-sm" type="button" id="ffExportFile">Export JSON...</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="ffExportCopy">Copy JSON</button>
+              </div>
+            </section>
+
+            <section class="card ff-io">
+              <div class="ff-my-head">
+                <h3>Flag history</h3>
+                <span class="ff-count" id="ffHistoryCount">0</span>
+                <span class="spacer"></span>
+                <button class="chip" type="button" id="ffHistoryRefresh">Refresh history</button>
+              </div>
+              <div id="ffHistoryList"><p class="ff-empty">No history yet. Changes snapshot automatically before they are saved.</p></div>
+            </section>
+
+            <section class="card">
+              <div class="ff-search-row">
+                <label class="search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                  </svg>
+                  <input id="ffSearch" type="search" placeholder="Search all flags…" autocomplete="off" spellcheck="false" aria-label="Search flags" />
+                </label>
+                <select id="ffTypeFilter" class="opt-select ff-type" aria-label="Filter by type">
+                  <option value="">All types</option>
+                  <option value="bool">Boolean</option>
+                  <option value="int">Integer</option>
+                  <option value="float">Decimal</option>
+                  <option value="string">Text</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </div>
+              <div id="ffResults"></div>
+              <div class="ff-pager">
+                <button class="chip" type="button" id="ffPrev">Previous</button>
+                <span id="ffPageInfo">—</span>
+                <button class="chip" type="button" id="ffNext">Next</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Optimize -->
+        <section class="view view-page" data-view="optimize" id="viewOptimize" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Optimize</h1>
+                <p>Known tweaks written straight into your FastFlags. Each row says whether the client actually took it on the last run.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="optRefresh">Refresh</button>
+            </header>
+
+            <section class="card opt-display">
+              <div class="opt-display-copy">
+                <h3>Resolution and framerate</h3>
+                <p>Written to Roblox's own settings file, so the client opens with this window.</p>
+              </div>
+              <div class="opt-display-fields">
+                <label>Width <input id="optWidth" type="number" min="640" max="7680" step="1" /></label>
+                <span class="opt-times">—</span>
+                <label>Height <input id="optHeight" type="number" min="360" max="4320" step="1" /></label>
+                <label>FPS cap <input id="optCap" type="number" min="0" max="9999" step="1" /></label>
+                <button class="btn btn-primary btn-sm" type="button" id="optApplyDisplay">Apply</button>
+              </div>
+              <div class="opt-presets" id="optPresets">
+                <button class="chip" type="button" data-opt-size="1280x720">1280 × 720</button>
+                <button class="chip" type="button" data-opt-size="1600x900">1600 × 900</button>
+                <button class="chip" type="button" data-opt-size="1920x1080">1920 × 1080</button>
+                <button class="chip" type="button" data-opt-size="2560x1440">2560 × 1440</button>
+              </div>
+              <p class="opt-path" id="optDisplayPath">—</p>
+            </section>
+
+            <section class="card opt-report">
+              <h3>What Roblox did with your flags</h3>
+              <p id="optReport">Checking the last client log…</p>
+            </section>
+
+            <div class="opt-groups" id="optGroups"></div>
+          </div>
+        </section>
+
+        <!-- Mods -->
+        <section class="view view-mods" data-view="mods" id="viewMods" hidden>
+          <div class="mods-stage" id="modsStage">
+            <div class="stage-pane mods-list-pane" id="modsListPane">
+              <header class="page-head mods-head">
+                <div>
+                  <h1>Mods</h1>
+                  <p>Cosmetic layers copied over the selected Roblox version right before launch.</p>
+                </div>
+              </header>
+              <div class="mods-grid">
+                <div class="mods-main">
+                  <div class="search-row">
+                    <label class="search">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                           stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                      </svg>
+                      <input id="modSearch" type="search" placeholder="Search mods..." autocomplete="off"
+                             spellcheck="false" aria-label="Search mods" />
+                    </label>
+                    <div class="filter-wrap">
+                      <button class="icon-btn" id="modFilter" title="Filter mods" aria-haspopup="menu"
+                              aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                             stroke-linecap="round" aria-hidden="true">
+                          <path d="M4 7h16M7 12h10M10 17h4" />
+                        </svg>
+                      </button>
+                      <div class="filter-menu" id="filterMenu" role="menu" hidden>
+                        <button role="menuitemradio" data-filter="all" aria-checked="true">All mods</button>
+                        <button role="menuitemradio" data-filter="enabled" aria-checked="false">Enabled</button>
+                        <button role="menuitemradio" data-filter="disabled" aria-checked="false">Disabled</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mod-list" id="modList" role="list"></div>
+                  <p class="list-empty" id="modEmpty" hidden>No mods match that search.</p>
+                </div>
+
+                <aside class="side-panel">
+                  <section class="panel">
+                    <div class="panel-head">
+                      <h2>Roblox Version</h2>
+                      <button class="icon-btn icon-btn-sm" id="refreshVersions" title="Rescan versions"
+                              aria-label="Rescan versions">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20 11a8 8 0 1 0-2.3 6.4" /><path d="M20 4.5V11h-6.4" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="version-list" id="versionList"></div>
+                    <button class="text-link" id="openVersionsTab">Manage versions</button>
+                  </section>
+                  <p class="panel-hint">Mods are copied over the selected version right before Roblox starts.</p>
+                </aside>
+              </div>
+            </div>
+
+            <div class="stage-pane mod-settings-pane" id="modSettingsPane" inert>
+              <header class="mod-settings-head">
+                <button class="back-btn" type="button" id="modSettingsBack" data-settings-back="1"
+                        aria-label="Back to mods" title="Back to mods">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5M11 6l-6 6 6 6" />
+                  </svg>
+                </button>
+                <div class="mod-settings-titles">
+                  <h2 id="modSettingsTitle">Mod settings</h2>
+                  <p id="modSettingsDesc"></p>
+                </div>
+              </header>
+              <div class="mod-settings-body" id="modSettingsBody"></div>
+              <footer class="mod-settings-foot" id="modSettingsFoot" hidden></footer>
+            </div>
+          </div>
+        </section>
+
+        <!-- Versions -->
+        <section class="view view-page" data-view="versions" id="viewVersions" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Versions</h1>
+                <p>Roblox installations found on this PC. The selected one receives your mods.</p>
+              </div>
+              <div class="setups-head-actions">
+                <button class="btn btn-ghost" id="versionsRefresh">Rescan</button>
+                <button class="btn btn-ghost" id="versionsClean">Clean old versions</button>
+              </div>
+            </header>
+            <div class="version-table card" id="versionsFull"></div>
+
+            <section class="card" style="margin-top:16px">
+              <div class="profile-about-head">
+                <h3>Latest release</h3>
+                <span class="profile-id" id="latestVersionInfo">Not checked yet</span>
+              </div>
+              <p class="settings-note" id="latestVersionDetail">Check what Roblox currently publishes, install it if you are behind, or let Dragon Strap auto-install new versions as they drop. Click any installed version above to switch to it.</p>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn btn-ghost btn-sm" type="button" id="versionsCheckBtn">Check for updates</button>
+                <button class="btn btn-primary btn-sm" type="button" id="versionsInstallBtn">Install latest</button>
+                <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">Auto-install new versions
+                  <button class="toggle is-on" type="button" role="switch" aria-checked="true" data-setting-toggle="autoInstallVersions" aria-label="Auto-install new versions"><span class="knob"></span></button>
+                </span>
+                <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input class="ff-custom-name" id="installGuidInput" type="text" placeholder="version-xxxxxxxxxxxxxxxx (old build)" spellcheck="false" aria-label="Specific version GUID to install" />
+                  <button class="btn btn-ghost btn-sm" type="button" id="versionsInstallGuidBtn">Install this version</button>
+                </span>
+              </div>
+            </section>
+
+            <section class="card" style="margin-top:16px">
+              <div class="profile-about-head">
+                <h3>Multi Instances</h3>
+                <button class="btn btn-ghost btn-sm" type="button" id="openInstancesTabBtn">Open Multi Instances</button>
+              </div>
+              <p class="settings-note">Run multiple Roblox accounts at the same time. Manage instances and pick an account for each one in the Multi Instances tab.</p>
+            </section>
+
+            <section class="card" style="margin-top:16px">
+              <h3>Roblox Player installer</h3>
+              <p class="settings-note">Downloads the official Roblox Player installer from roblox.com and runs it. Use this to repair a broken install.</p>
+              <button class="btn btn-ghost btn-sm" type="button" id="reinstallPlayerBtn">Reinstall Roblox Player</button>
+            </section>
+          </div>
+        </section>
+
+        <!-- Multi Instances -->
+        <section class="view view-page" data-view="instances" id="viewInstances" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Multi Instances</h1>
+                <p>Add Roblox accounts like Roblox Account Manager, assign one to each instance, and run them all at the same time.</p>
+              </div>
+              <div class="setups-head-actions">
+                <button class="btn btn-ghost" type="button" id="instancesRefreshBtn">Refresh</button>
+                <button class="btn btn-ghost" type="button" id="instancesLaunchCheckedBtn">Launch checked</button>
+                <button class="btn btn-ghost" type="button" id="instancesRunAllBtn">Run all</button>
+                <button class="btn btn-primary" type="button" id="instanceCreateBtn">Create instance</button>
+              </div>
+            </header>
+
+            <section class="card mi-lock" id="instancesLock" hidden>
+              <h3>Multi Instances is a Premium feature</h3>
+              <p class="settings-note">Run several Roblox accounts at the same time, each signed in automatically. Activate a Premium key to unlock this page (selcouth's owner PC is unlocked automatically). The key only works on the PC it was made for.</p>
+              <button class="btn btn-primary btn-sm" type="button" id="instancesActivateBtn">Activate Premium</button>
+            </section>
+
+            <div id="instancesContent">
+              <section class="card">
+                <h3>Join a server with checked instances</h3>
+                <p class="settings-note">Paste a place ID, game link, private-server link or share link, tick the instances below, then launch them all into the same server.</p>
+                <div class="mi-joinbar">
+                  <input class="ff-custom-name" id="instancesJoinInput" type="text" placeholder="Place ID or game link" spellcheck="false" autocomplete="off" />
+                  <button class="btn btn-primary btn-sm" type="button" id="instancesJoinCheckedBtn">Launch checked into server</button>
+                </div>
+                <p class="settings-note" style="margin-top:10px"><strong>Private server:</strong> paste a private-server share link (game page → Share) or a VIP server link, tick the instances, and every checked account launches straight into that same private server together.</p>
+                <div class="mi-joinbar">
+                  <input class="ff-custom-name" id="miPrivateInput" type="text" placeholder="Private server share link or VIP server link" spellcheck="false" autocomplete="off" />
+                  <button class="btn btn-primary btn-sm" type="button" id="miPrivateLaunchBtn">Launch checked into private server</button>
+                </div>
+                <div class="mi-recent" id="miRecentList"></div>
+              </section>
+
+              <section class="card" style="margin-top:16px">
+                <div class="profile-about-head">
+                  <h3>Instances</h3>
+                  <span style="display:flex;gap:8px;align-items:center">
+                    <span class="profile-id" id="instancesCount">0</span>
+                    <button class="btn btn-ghost btn-sm" type="button" id="instancesShutdownAllBtn">Close all instances</button>
+                  </span>
+                </div>
+                <p class="settings-note" id="instancesPremiumNote">Each instance is its own Roblox copy with its own login, settings and flags. Pick a saved account per instance and it signs in automatically on launch. Tick instances and use <strong>Launch checked</strong>, or <strong>Run all</strong>. Creating one hardlink-copies the selected version (fast, almost no extra disk).</p>
+                <div id="instancesList"><p class="ff-empty">Loading instances...</p></div>
+              </section>
+
+              <section class="card" style="margin-top:16px">
+                <div class="profile-about-head">
+                  <h3>Saved Roblox accounts</h3>
+                  <span class="profile-id" id="instancesAccountsCount">0</span>
+                </div>
+                <p class="settings-note">Add accounts by cookie (like Roblox Account Manager), import a list of cookies, save the login currently signed in on this PC, or sign in inside an instance and press its <strong>Save login</strong> button. Tick accounts and press <strong>Launch checked accounts</strong> to run each one in its instance (created automatically when missing).</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <button class="btn btn-primary btn-sm" type="button" id="instancesLaunchAccountsBtn">Launch checked accounts</button>
+                  <button class="btn btn-ghost btn-sm" type="button" id="instancesAddCookieBtn">Add by cookie</button>
+                  <button class="btn btn-ghost btn-sm" type="button" id="instancesImportBtn">Import cookies</button>
+                  <button class="btn btn-ghost btn-sm" type="button" id="instancesSaveCurrentBtn">Save current login</button>
+                </div>
+                <div id="instancesAccountsList"><p class="ff-empty">Loading accounts...</p></div>
+              </section>
+
+              <section class="card" style="margin-top:16px">
+                <div class="profile-about-head">
+                  <h3>Multi Instances settings</h3>
+                  <button class="btn btn-primary btn-sm" type="button" id="miSettingsSaveBtn">Save settings</button>
+                </div>
+                <div class="mi-settings-grid">
+                  <label class="mi-field">
+                    <span>Max instances running (0 = unlimited)</span>
+                    <input class="ff-custom-name" id="miMaxInstances" type="number" min="0" max="20" step="1" />
+                  </label>
+                  <label class="mi-field">
+                    <span>Delay between launches (seconds)</span>
+                    <input class="ff-custom-name" id="miLaunchDelay" type="number" min="0" max="30" step="1" />
+                  </label>
+                  <label class="mi-field">
+                    <span>Auto-relaunch delay (seconds)</span>
+                    <input class="ff-custom-name" id="miRelaunchDelay" type="number" min="0" max="60" step="1" />
+                  </label>
+                  <label class="mi-field">
+                    <span>Max recent games kept</span>
+                    <input class="ff-custom-name" id="miMaxRecent" type="number" min="0" max="50" step="1" />
+                  </label>
+                  <div class="mi-field">
+                    <span>Auto cookie refresh</span>
+                    <span class="mi-toggle-row">
+                      <button class="toggle is-on" type="button" role="switch" aria-checked="true" id="miAutoCookieRefreshToggle" aria-label="Auto cookie refresh"><span class="knob"></span></button>
+                      <span>Save each instance's login again when its client closes, so the next launch signs straight back in.</span>
+                    </span>
+                  </div>
+                  <div class="mi-field">
+                    <span>Multi-Roblox (run at the same time)</span>
+                    <span class="mi-toggle-row">
+                      <button class="toggle is-on" type="button" role="switch" aria-checked="true" id="miMultiRobloxToggle" aria-label="Multi-Roblox"><span class="knob"></span></button>
+                      <span>Allow more than one instance client to run side-by-side.</span>
+                    </span>
+                  </div>
+                </div>
+                <p class="settings-note" style="margin-top:10px">Per-instance <strong>Auto-relaunch</strong> (on each instance row) brings that client back after the delay above when it closes or crashes. Closing an instance from here does not auto-relaunch it.</p>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- Store -->
+        <section class="view view-page view-store" data-view="store" id="viewStore" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Clients</h1>
+                <p>Roblox clients on this PC. Installers come from roblox.com, never from this app.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="storeRefresh">Rescan</button>
+            </header>
+            <div class="store-layout">
+              <div class="store-main">
+                <h2 class="store-heading">Latest</h2>
+                <div class="store-cards" id="storeProducts"></div>
+                <h2 class="store-heading">Another Versions</h2>
+                <div class="store-cards store-cards-sm" id="storeVersions"></div>
+              </div>
+              <aside class="card store-detail" id="storeDetail"></aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section class="view view-page" data-view="settings" id="viewSettings" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Settings</h1>
+                <p>Where Dragon Strap keeps your files and how to reset them.</p>
+              </div>
+            </header>
+
+            <div class="settings-grid">
+              <section class="card">
+                <h3>Storage</h3>
+                <div class="path-row">
+                  <span>Mods overlay</span>
+                  <code id="pathMods">—</code>
+                  <button class="chip" data-open-folder="mods">Open</button>
+                </div>
+                <div class="path-row">
+                  <span>FastFlags file</span>
+                  <code id="pathFlags">—</code>
+                  <button class="chip" data-open-folder="flags">Open</button>
+                </div>
+                <div class="path-row">
+                  <span>App data</span>
+                  <code id="pathAppData">—</code>
+                  <button class="chip" data-open-folder="config">Open</button>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3>Maintenance</h3>
+                <div class="settings-row">
+                  <div>
+                    <strong>Reload Roblox versions</strong>
+                    <p>Rescans the Roblox folders on this PC.</p>
+                  </div>
+                  <button class="chip" id="settingsRefresh">Rescan</button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Reset settings</strong>
+                    <p>Clears your toggles, the selected version and the last open tab.</p>
+                  </div>
+                  <button class="chip chip-danger" id="settingsReset">Reset</button>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3>Behavior</h3>
+                <div class="settings-row">
+                  <div>
+                    <strong>Anti-AFK</strong>
+                    <p>Sends a keep-alive input to Roblox every few minutes so you are not kicked for idling.</p>
+                  </div>
+                  <button class="toggle" type="button" role="switch" aria-checked="false" data-setting-toggle="antiAfk" aria-label="Anti-AFK"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Check for app updates</strong>
+                    <p>On startup, Dragon Strap checks for a newer build and asks before downloading it.</p>
+                  </div>
+                  <button class="toggle is-on" type="button" role="switch" aria-checked="true" data-setting-toggle="checkUpdates" aria-label="Check for app updates"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Close to tray</strong>
+                    <p>Closing the window hides Dragon Strap to the tray instead of quitting. Quit from the tray menu.</p>
+                  </div>
+                  <button class="toggle" type="button" role="switch" aria-checked="false" data-setting-toggle="closeToTray" aria-label="Close to tray"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Launch minimized</strong>
+                    <p>Roblox Player starts minimized when launched from Dragon Strap.</p>
+                  </div>
+                  <button class="toggle" type="button" role="switch" aria-checked="false" data-setting-toggle="launchMinimized" aria-label="Launch minimized"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Handle Play links</strong>
+                    <p>Claims the roblox-player:// protocol so browser Play buttons and private-server links open through Dragon Strap (mods/flags applied first).</p>
+                  </div>
+                  <button class="toggle is-on" type="button" role="switch" aria-checked="true" data-setting-toggle="claimProtocol" aria-label="Handle Play links"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Accent color</strong>
+                    <p>Used for primary buttons and highlights.</p>
+                  </div>
+                  <input type="color" id="accentColor" value="#a855f7" aria-label="Accent color" />
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Pre-launch command</strong>
+                    <p>Runs (cmd) before Roblox starts. Leave empty for none.</p>
+                  </div>
+                  <input class="ff-custom-name" id="preLaunchCmd" type="text" placeholder="optional command" spellcheck="false" aria-label="Pre-launch command" />
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Post-launch command</strong>
+                    <p>Runs (cmd) right after Roblox starts. Leave empty for none.</p>
+                  </div>
+                  <input class="ff-custom-name" id="postLaunchCmd" type="text" placeholder="optional command" spellcheck="false" aria-label="Post-launch command" />
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Confirm before another instance</strong>
+                    <p>Ask before launching when Roblox is already running, so a stray click doesn't close your current game.</p>
+                  </div>
+                  <button class="toggle is-on" type="button" role="switch" aria-checked="true" data-setting-toggle="promptMultiLaunch" aria-label="Confirm before another instance"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>TASX throttling</strong>
+                    <p>Full speed while Roblox is focused; throttled priority while you are tabbed out.</p>
+                  </div>
+                  <button class="toggle" type="button" role="switch" aria-checked="false" data-setting-toggle="tasx" aria-label="TASX throttling"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Disable crash handler</strong>
+                    <p>Closes RobloxCrashHandler after the client starts (less background noise).</p>
+                  </div>
+                  <button class="toggle" type="button" role="switch" aria-checked="false" data-setting-toggle="disableCrashHandler" aria-label="Disable crash handler"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Join notifications</strong>
+                    <p>Shows a toast (and desktop card) when you join a game, with the game name.</p>
+                  </div>
+                  <button class="toggle is-on" type="button" role="switch" aria-checked="true" data-setting-toggle="joinNotify" aria-label="Join notifications"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Friend notifications</strong>
+                    <p>Notifies when a friend starts playing a game.</p>
+                  </div>
+                  <button class="toggle" type="button" role="switch" aria-checked="false" data-setting-toggle="friendNotify" aria-label="Friend notifications"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Discord Rich Presence</strong>
+                    <p>Shows "Using Dragon Strap" on your Discord profile while the app is open.</p>
+                  </div>
+                  <button class="toggle is-on" type="button" role="switch" aria-checked="true" data-setting-toggle="discordRpc" aria-label="Discord Rich Presence"><span class="knob"></span></button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Apply mods to</strong>
+                    <p>Whether overlay mods and flags are written to Player, Studio, or both.</p>
+                  </div>
+                  <select class="opt-select" id="modsTargetSelect" aria-label="Apply mods to">
+                    <option value="both">Both</option>
+                    <option value="player">Roblox Player only</option>
+                    <option value="studio">Roblox Studio only</option>
+                  </select>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Dragon Strap CPU limit</strong>
+                    <p>Restricts Dragon Strap itself to fewer cores. 0 = all cores.</p>
+                  </div>
+                  <select class="opt-select" id="cpuLimitSelect" aria-label="CPU limit">
+                    <option value="0">All cores</option>
+                    <option value="1">1 core</option>
+                    <option value="2">2 cores</option>
+                    <option value="4">4 cores</option>
+                    <option value="8">8 cores</option>
+                  </select>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Background image</strong>
+                    <p>Custom image behind the app window.</p>
+                  </div>
+                  <button class="chip" type="button" id="bgImageBtn">Choose image...</button>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Interface font</strong>
+                    <p>Font family name for the UI (leave empty for default).</p>
+                  </div>
+                  <input class="ff-custom-name" id="fontFamilyInput" type="text" placeholder="Segoe UI" spellcheck="false" aria-label="Interface font" />
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Page zoom</strong>
+                    <p>Zooms the whole interface.</p>
+                  </div>
+                  <select class="opt-select" id="pageZoomSelect" aria-label="Page zoom">
+                    <option value="75">75%</option>
+                    <option value="90">90%</option>
+                    <option value="100">100%</option>
+                    <option value="110">110%</option>
+                    <option value="125">125%</option>
+                    <option value="150">150%</option>
+                  </select>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3>About</h3>
+                <div class="settings-row">
+                  <div>
+                    <strong>Dragon Strap</strong>
+                    <p>Roblox launcher by <b>selcouth</b>. Mods, FastFlags with live apply, setups, optimize and private-server joins.</p>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <strong>Credit</strong>
+                    <p>Flag database sources: MaximumADHD Client Tracker and theo's offset dumps (via FFlag Manager). Made possible by selcouth.</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <section class="card" style="margin-top:16px">
+              <div class="profile-about-head">
+                <h3>GlobalBasicSettings</h3>
+                <span class="profile-id" id="globalPath"></span>
+              </div>
+              <p class="settings-note">Roblox's own window/settings file. Close Roblox before changing values. Resolution and FPS cap live in Optimize.</p>
+              <div id="globalList"><p class="ff-empty">Loading…</p></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Profile -->
+        <section class="view view-page view-profile" data-view="profile" id="viewProfile" hidden>
+          <div class="page profile-page">
+            <header class="page-head">
+              <div>
+                <h1>Profile</h1>
+                <p>The Roblox account this PC is signed into, and the logins Dragon Strap keeps.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="profileRefresh">Refresh</button>
+            </header>
+
+            <div class="profile-grid">
+              <div class="profile-column">
+                <section class="profile-hero" id="profileHero">
+                  <div class="profile-cover">
+                    <img class="profile-cover-img" id="profileCoverImg" alt="" hidden />
+                  </div>
+                  <div class="profile-hero-body">
+                    <div class="profile-avatar">
+                      <div class="profile-avatar-inner">
+                        <img id="profileAvatarImg" alt="" hidden />
+                        <span class="profile-avatar-text" id="profileAvatarText">?</span>
+                      </div>
+                    </div>
+                    <div class="profile-identity">
+                      <div class="profile-name-row">
+                        <h2 id="profileDisplayName">No account linked</h2>
+                        <span class="profile-verified" id="profileVerified" title="Verified account" hidden>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m12 2.4 2.6 2.1 3.3-.2.9 3.2 2.7 1.9-1.2 3.1 1.2 3.1-2.7 1.9-.9 3.2-3.3-.2L12 22.6l-2.6-2.1-3.3.2-.9-3.2-2.7-1.9 1.2-3.1-1.2-3.1 2.7-1.9.9-3.2 3.3.2L12 2.4Z" />
+                            <path d="m8.4 12.3 2.4 2.4 4.8-5" />
+                          </svg>
+                        </span>
+                        <span class="badge badge-danger" id="profileBanned" hidden>Banned</span>
+                      </div>
+                      <p class="profile-handle" id="profileUsername">Sign in to Roblox once, then save the account.</p>
+                      <div class="profile-stats">
+                        <div class="profile-stat"><strong id="profileFriends">-</strong><span>Friends</span></div>
+                        <div class="profile-stat"><strong id="profileFollowers">-</strong><span>Followers</span></div>
+                        <div class="profile-stat"><strong id="profileFollowing">-</strong><span>Following</span></div>
+                        <div class="profile-stat"><strong id="profileJoined">-</strong><span>Joined</span></div>
+                      </div>
+                      <div class="social-stacks" id="socialStacks" hidden>
+                        <div class="social-stack-row"><span>Friends</span><div class="avatar-stack" id="stackFriends"></div></div>
+                        <div class="social-stack-row"><span>Followers</span><div class="avatar-stack" id="stackFollowers"></div></div>
+                        <div class="social-stack-row"><span>Following</span><div class="avatar-stack" id="stackFollowing"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card profile-about">
+                  <div class="profile-about-head">
+                    <h3>About</h3>
+                    <span class="profile-id" id="profileUserId"></span>
+                  </div>
+                  <p class="profile-bio" id="profileBio">No description to show yet.</p>
+                </section>
+
+                <section class="card">
+                  <div class="profile-about-head">
+                    <h3>About Dragon Strap</h3>
+                    <span class="profile-id" id="aboutVersion">v…</span>
+                  </div>
+                  <div class="settings-row">
+                    <div>
+                      <strong>Owner</strong>
+                      <p>selcouth</p>
+                    </div>
+                  </div>
+                  <div class="settings-row">
+                    <div>
+                      <strong>This PC's license</strong>
+                      <p id="aboutPlan">Checking…</p>
+                    </div>
+                  </div>
+                  <p class="settings-note" style="margin-top:10px">Roblox launcher by selcouth — mods, FastFlags with live apply, setups, optimize, servers and multi-instance. Flag data sources: MaximumADHD Client Tracker and theo's offset dumps.</p>
+                  <a class="text-link" href="https://discord.gg/W4w29mZhVS" target="_blank" rel="noreferrer noopener">Join the Dragon Strap Discord</a>
+                  <button class="chip" type="button" id="aboutCheckUpdate" style="margin-left:10px">Check for updates</button>
+                </section>
+
+                <section class="card">
+                  <div class="profile-about-head">
+                    <h3>Currently wearing</h3>
+                    <span class="profile-id" id="wearingCount"></span>
+                  </div>
+                  <div class="wear-grid" id="wearingGrid"><p class="ff-empty">Sign in to see the current avatar items.</p></div>
+                </section>
+              </div>
+
+              <aside class="card profile-accounts">
+                <div class="profile-accounts-head">
+                  <div>
+                    <h3>Accounts</h3>
+                    <p id="accountsMeta">Nothing saved yet</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" type="button" id="accountSave">Save current</button>
+                </div>
+                <div class="account-list" id="accountList"></div>
+                <p class="profile-note">Logins are encrypted with Windows (DPAPI) and stay on this PC.
+                  Switching signs the Roblox client in as the account you pick, so start Roblox again
+                  afterwards.</p>
+              </aside>
+            </div>
+
+            <section class="card profile-extra">
+              <div class="profile-about-head">
+                <h3>Favorite games</h3>
+                <span class="profile-id" id="favCount"></span>
+              </div>
+              <div class="acc-games" id="favGames"><p class="ff-empty">Nothing here yet.</p></div>
+            </section>
+
+            <section class="card profile-extra">
+              <div class="profile-about-head">
+                <h3>Created experiences</h3>
+                <span class="profile-id" id="createdCount"></span>
+              </div>
+              <div class="acc-games" id="createdGames"><p class="ff-empty">This account has not created any experiences yet.</p></div>
+            </section>
+
+            <section class="card profile-extra">
+              <div class="profile-about-head">
+                <h3>Communities</h3>
+                <span class="profile-id" id="commCount"></span>
+              </div>
+              <div class="comm-grid" id="profileGroups"><p class="ff-empty">No communities to show.</p></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Friends -->
+        <section class="view view-page" data-view="friends" id="viewFriends" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Friends</h1>
+                <p id="friendsMeta">Friends of the Roblox account signed in on this PC.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="friendsRefresh">Refresh</button>
+            </header>
+            <div class="rail-list" id="friendsList"></div>
+          </div>
+        </section>
+
+        <!-- Groups -->
+        <section class="view view-page" data-view="groups" id="viewGroups" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Groups</h1>
+                <p id="groupsMeta">Groups your account belongs to, and your role in each. Search below to find and join new ones.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="groupsRefresh">Refresh</button>
+            </header>
+            <div class="group-search-row">
+              <label class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                </svg>
+                <input id="groupSearchInput" type="search" placeholder="Search Roblox groups..." autocomplete="off" spellcheck="false" aria-label="Search Roblox groups" />
+              </label>
+              <button class="btn btn-ghost" type="button" id="groupSearchBtn">Search</button>
+            </div>
+            <div class="rail-list" id="groupSearchResults"></div>
+            <h2 class="store-heading" style="margin-top:20px">Your groups</h2>
+            <div class="rail-list" id="groupsList"></div>
+          </div>
+        </section>
+
+        <!-- Games -->
+        <section class="view view-page" data-view="games" id="viewGames" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Games</h1>
+                <p id="gamesMeta">Games this PC has joined, newest first.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="gamesRefresh">Refresh</button>
+            </header>
+            <div class="rail-list" id="gamesList"></div>
+          </div>
+        </section>
+
+        <!-- Premium -->
+        <section class="view view-page" data-view="premium" id="viewPremium" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Premium</h1>
+                <p>Dragon Strap Premium by selcouth. Activate with a signed key to unlock multi-instance and support development.</p>
+              </div>
+            </header>
+            <div class="settings-grid">
+              <section class="card">
+                <h3>Your plan</h3>
+                <p class="premium-status" id="premiumStatus">Free plan</p>
+                <p class="settings-note" id="premiumDetail">Every core feature is free: mods, 19,000+ FastFlags with live apply, setups, optimize and private-server joins.</p>
+                <p class="settings-note">Multi-instance: <strong id="premiumMultiState">Locked — activate Premium</strong></p>
+                <button class="btn btn-ghost btn-sm" type="button" id="premiumDeactivate" hidden>Deactivate on this PC</button>
+              </section>
+              <section class="card">
+                <h3>Activate with a key</h3>
+                <p class="settings-note">Paste the full signed key from selcouth. It starts with <code>DS-</code> and looks like <code>DS-&lt;payload&gt;.&lt;signature&gt;</code>. Activation is stored on this PC only.</p>
+                <div class="premium-key-row">
+                  <input class="premium-key" id="premiumKeyInput" type="text" placeholder="DS-…" spellcheck="false" autocomplete="off" aria-label="Premium license key" />
+                  <button class="btn btn-primary btn-sm" type="button" id="premiumActivate">Activate</button>
+                </div>
+                <p class="settings-note" id="premiumMessage" style="margin-top:10px" hidden></p>
+                <p class="settings-note" style="margin-top:10px">No key yet? Premium keys are handed out by selcouth. Everything in Dragon Strap except multi-instance keeps working without one.</p>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- Private server -->
+        <section class="view view-page" data-view="server" id="viewServer" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Private Server</h1>
+                <p>Paste a private-server link for any Roblox game, then join. Your mods and FastFlags are applied first, then Roblox opens on that server.</p>
+              </div>
+            </header>
+            <section class="card">
+              <h3>Join by link</h3>
+              <div class="join-row" style="margin-top:0;max-width:none">
+                <label class="search join-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                  </svg>
+                  <input id="serverInput" type="text" placeholder="Private server link, roblox.com/games link, or share link" autocomplete="off" spellcheck="false" aria-label="Private server link" />
+                </label>
+                <button class="btn btn-primary" type="button" id="serverJoinBtn">Join server</button>
+              </div>
+              <p class="settings-note" style="margin-top:12px">Works with links copied from a game's Servers tab ("Copy private server link"), <code>roblox.com/games/...</code> links with a private-server code, <code>roblox.com/share?code=...</code> share links, and raw <code>roblox-player://</code> links.</p>
+              <div class="server-save-row">
+                <input id="serverNameInput" type="text" placeholder="Name for this link (optional)" spellcheck="false" aria-label="Name for this server link" />
+                <button class="btn btn-ghost btn-sm" type="button" id="serverSaveLink">Save link</button>
+              </div>
+              <div class="rail-list" id="serverLinksList" style="margin-top:10px"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Servers -->
+        <section class="view view-page" data-view="servers" id="viewServers" hidden>
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>Servers</h1>
+                <p id="serversMeta">Public servers for a place. Pick a game by place ID or link, then join any server — mods and FastFlags apply first.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" id="serversRefreshBtn" hidden>Refresh</button>
+            </header>
+            <div class="group-search-row" style="max-width:none">
+              <label class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                </svg>
+                <input id="serversPlaceInput" type="text" placeholder="Place ID or roblox.com/games link (main place or subplace)" autocomplete="off" spellcheck="false" aria-label="Place ID or game link" />
+              </label>
+              <button class="btn btn-primary" type="button" id="serversLoadBtn">Load servers</button>
+            </div>
+            <div class="group-search-row" style="max-width:none">
+              <label class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
+                </svg>
+                <input id="serversFilter" type="search" placeholder="Filter by server ID, or paste a server link and press Enter to join it" autocomplete="off" spellcheck="false" aria-label="Filter servers or paste a server link" />
+              </label>
+            </div>
+            <div class="rail-list" id="serversList" style="max-width:none">
+              <p class="rail-empty">Enter a place ID above to load its public servers.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="resize-layer" id="resizeLayer" aria-hidden="true">
+    <div data-edge="top"></div>
+    <div data-edge="bottom"></div>
+    <div data-edge="left"></div>
+    <div data-edge="right"></div>
+    <div data-edge="top-left"></div>
+    <div data-edge="top-right"></div>
+    <div data-edge="bottom-left"></div>
+    <div data-edge="bottom-right"></div>
+  </div>
+
+  <div class="modal-root" id="modalRoot" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
