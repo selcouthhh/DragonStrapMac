@@ -18,8 +18,11 @@ enum UiLocator {
         let cwd = FileManager.default.currentDirectoryPath
         candidates.append(cwd + "/ui")
         candidates.append(cwd + "/DragonStrapMac/ui")
-        for c in candidates where FileManager.default.fileExists(atPath: c + "/index.html") { return c }
-        return candidates.first ?? "ui"
+        for c in candidates where FileManager.default.fileExists(atPath: c + "/index.html") {
+            return (c as NSString).standardizingPath
+        }
+        let fallback = candidates.first ?? "ui"
+        return (fallback as NSString).standardizingPath
     }
 }
 
@@ -186,9 +189,26 @@ final class MainWindowController: NSObject, WKScriptMessageHandler, WKNavigation
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    private var currentPage = ""
+    private var loadRetries = 0
+
     func navigate(_ page: String) {
-        let url = URL(fileURLWithPath: UiLocator.dir() + "/" + page)
-        webView.loadFileURL(url, allowingReadAccessTo: URL(fileURLWithPath: AppPaths.home))
+        currentPage = page
+        loadRetries = 0
+        loadCurrentPage()
+    }
+
+    private func loadCurrentPage() {
+        let rawPath = UiLocator.dir() + "/" + currentPage
+        let path = (rawPath as NSString).standardizingPath
+        let exists = FileManager.default.fileExists(atPath: path)
+        Log.info("app", "loading \(path) exists=\(exists) licensed=\(LicenseService.isLicensed())")
+        let url = URL(fileURLWithPath: path)
+        // The read-access grant must cover /Applications (bundle) AND
+        // ~/Library/... (bg-image cache): granting only the home directory
+        // makes WKWebView silently refuse to load a bundle in /Applications
+        // (blank white window). Root grant covers every install location.
+        webView.loadFileURL(url, allowingReadAccessTo: URL(fileURLWithPath: "/"))
         ready = true
     }
 
@@ -320,7 +340,25 @@ final class MainWindowController: NSObject, WKScriptMessageHandler, WKNavigation
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        Log.info("app", "nav completed")
+        Log.info("app", "nav completed title=\(webView.title ?? "") url=\(webView.url?.path ?? "")")
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        Log.warn("app", "nav provisional failed: \(error.localizedDescription)")
+        retryLoadOnce()
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        Log.warn("app", "nav failed: \(error.localizedDescription)")
+        retryLoadOnce()
+    }
+
+    private func retryLoadOnce() {
+        if loadRetries >= 2 { return }
+        loadRetries += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.loadCurrentPage()
+        }
     }
 
     // MARK: tray (close-to-tray uses a status item, the macOS tray equivalent)
