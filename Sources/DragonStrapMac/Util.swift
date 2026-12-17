@@ -44,6 +44,9 @@ func jwriteDict(_ path: String, _ dict: JD, pretty: Bool = true) {
     if !dir.isEmpty { try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true) }
     let tmp = path + ".tmp"
     try? jdata(dict, pretty: pretty).write(to: URL(fileURLWithPath: tmp), options: [.atomic])
+    // moveItem refuses to overwrite: without removing the destination first,
+    // every save after the first silently keeps the old file.
+    if FileManager.default.fileExists(atPath: path) { try? FileManager.default.removeItem(atPath: path) }
     try? FileManager.default.moveItem(atPath: tmp, toPath: path)
 }
 

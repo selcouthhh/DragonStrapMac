@@ -51,7 +51,9 @@ enum BinaryCookies {
         for i in 0..<pages {
             let size = Int(be32(data, 8 + i * 4))
             guard size >= 8, offset + size <= data.count else { return nil }
-            let page = data[offset..<(offset + size)]
+            // Copy into a fresh Data: slices keep absolute indices, which would
+            // shift every subscript in cstring()/le32 reads below.
+            let page = Data(data[offset..<(offset + size)])
             let count = Int(le32(page, 4))
             if count >= 0 && count <= 100000 {
                 for c in 0..<count {
