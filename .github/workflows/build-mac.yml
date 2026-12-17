@@ -95,10 +95,14 @@ jobs:
           (cd keygen-out && ditto -c -k --keepParent DragonStrapMacKeyGen ../build/DragonStrapMacKeyGen.zip)
           ls -lh build/DragonStrapMacKeyGen.zip
 
+      # Both zips land in the run artifact (owner grabs KeyGen from here);
+      # only the app zip is published to the public Release below.
       - uses: actions/upload-artifact@v4
         with:
           name: DragonStrapMac-macOS
-          path: build/DragonStrapMac.zip
+          path: |
+            build/DragonStrapMac.zip
+            build/DragonStrapMacKeyGen.zip
           if-no-files-found: error
 
       # Puts the zip on the repo's Releases page as a permanent download
@@ -109,13 +113,8 @@ jobs:
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           name: DragonStrapMac ${{ inputs.release_tag || github.ref_name }}
-          files: |
-            build/DragonStrapMac.zip
-            build/DragonStrapMacKeyGen.zip
+          files: build/DragonStrapMac.zip
           body: |
             Dragon Strap for macOS — universal (Apple silicon + Intel), ad-hoc signed.
             Unzip and move `DragonStrap.app` to /Applications. If Gatekeeper blocks it, run:
             `xattr -dr com.apple.quarantine DragonStrap.app`
-
-            `DragonStrapMacKeyGen.zip` is the owner-only key generator for macOS
-            (same keys as the Windows KeyGen; needs ~/.ssh/dragonstrap-ec-private.pkcs8).
