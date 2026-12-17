@@ -9,6 +9,12 @@ import Security
 
 enum LicenseService {
     static let ecPublicSpkiB64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvl6Aq1cWVhovWFWE/k0HdQrWV4EFNpoQJkxg5swW88C72cC9olevYJanllOk0D55/HlnQmfNQBNpvr0RXrFJcQ=="
+    // Second trusted key: the owner's current .ssh EC keypair (the minting key).
+    // Audit (Dec 2026) found the .ssh private key had rotated away from the
+    // original pair above, so freshly minted keys failed verification in both
+    // apps. Trusting both SPKIs keeps existing keys valid (original key above)
+    // while new keys minted from the current .ssh key verify via this one.
+    static let ecPublicSpkiB64Second = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvl6Aq1cWVhovWFWE/k0HdQrTW4EFNpoQJkxg5swW88C72cC9olevYJanllOk0D55/HlnQmfNQBNpvr0RXrFJcQ=="
     static let ownerMachineHash = "5536b7c7cfe617c86a3b173bd232065c" // Windows owner PC; never matches a Mac, kept for parity
     static var onActivated: (() -> Void)?
 
@@ -22,14 +28,16 @@ enum LicenseService {
     private static var revokedFetchedAt = Date.distantPast
     private static var revokedLoaded = false
 
-    static var ecKey: P256.Signing.PublicKey? {
-        guard let der = Data(base64Encoded: ecPublicSpkiB64) else { return nil }
-        return try? P256.Signing.PublicKey(derRepresentation: der)
+    static var ecKeys: [P256.Signing.PublicKey] {
+        [ecPublicSpkiB64, ecPublicSpkiB64Second].compactMap { b64 in
+            guard let der = Data(base64Encoded: b64) else { return nil }
+            return try? P256.Signing.PublicKey(derRepresentation: der)
+        }
     }
 
     static func ecVerify(payload: Data, sig: Data) -> Bool {
-        guard let key = ecKey, let s = try? P256.Signing.ECDSASignature(rawRepresentation: sig) else { return false }
-        return key.isValidSignature(s, for: payload)
+        guard let s = try? P256.Signing.ECDSASignature(rawRepresentation: sig) else { return false }
+        return ecKeys.contains { $0.isValidSignature(s, for: payload) }
     }
 
     static func machineHash() -> String {
