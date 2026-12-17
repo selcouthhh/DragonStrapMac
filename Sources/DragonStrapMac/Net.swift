@@ -100,7 +100,7 @@ enum Net {
             if let e = e { err = e; sem.signal(); return }
             if let tmp = tmp {
                 try? FileManager.default.removeItem(atPath: dest)
-                try? FileManager.default.copyItem(at: tmp, toPath: dest)
+                try? FileManager.default.copyItem(at: tmp, to: URL(fileURLWithPath: dest))
             }
             sem.signal()
         }

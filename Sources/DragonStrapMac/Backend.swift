@@ -475,7 +475,7 @@ enum Backend {
             cfg.cpuLimit = min(max(jint(payload, "value"), 0), ProcessInfo.processInfo.processorCount)
         case "fontFamily":
             let f = jstr(payload, "value").trimmingCharacters(in: .whitespaces)
-            cfg.fontFamily = (try? NSRegularExpression(pattern: "^[A-Za-z0-9 \\-_]{1,60}$").firstMatch(in: f, range: NSRange(f.startIndex..., in: f)) != nil) ? f : ""
+            cfg.fontFamily = matchesRegex("^[A-Za-z0-9 \\-_]{1,60}$", f) ? f : ""
         case "pageZoom":
             cfg.pageZoom = min(max(jint(payload, "value", 100), 50), 200)
         case "bgImage":
@@ -491,7 +491,7 @@ enum Backend {
             cfg.bgImage = stored
         case "accent":
             let v = jstr(payload, "value").trimmingCharacters(in: .whitespaces)
-            if (try? NSRegularExpression(pattern: "^#[0-9A-Fa-f]{6}$").firstMatch(in: v, range: NSRange(v.startIndex..., in: v))) == nil {
+            if !matchesRegex("^#[0-9A-Fa-f]{6}$", v) {
                 throw fail("Pick a color first.")
             }
             cfg.accent = v.lowercased()

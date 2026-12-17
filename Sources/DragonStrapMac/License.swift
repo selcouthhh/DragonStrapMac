@@ -28,7 +28,7 @@ enum LicenseService {
     }
 
     static func ecVerify(payload: Data, sig: Data) -> Bool {
-        guard let key = ecKey, let s = P256.Signing.ECDSASignature(rawRepresentation: sig) else { return false }
+        guard let key = ecKey, let s = try? P256.Signing.ECDSASignature(rawRepresentation: sig) else { return false }
         return key.isValidSignature(s, for: payload)
     }
 
@@ -166,7 +166,7 @@ enum LicenseService {
         guard let mod = Data(base64Encoded: rsaModulusB64), let exp = Data(base64Encoded: rsaExponentB64),
               let key = rsaPublicKey(modulus: mod, exponent: exp) else { return false }
         var error: Unmanaged<CFError>?
-        return SecKeyVerifySignature(key, .rsaSignatureDigestPKCS1v32SHA256, payload as CFData, sig as CFData, &error)
+        return SecKeyVerifySignature(key, .rsaSignatureDigestPKCS1v15SHA256, payload as CFData, sig as CFData, &error)
     }
 
     static func rsaPublicKey(modulus: Data, exponent: Data) -> SecKey? {

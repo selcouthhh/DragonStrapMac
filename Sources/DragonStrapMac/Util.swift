@@ -11,6 +11,11 @@ struct DSFailure: Error {
 
 func fail(_ message: String) -> DSFailure { DSFailure(message: message) }
 
+func matchesRegex(_ pattern: String, _ text: String) -> Bool {
+    guard let rx = try? NSRegularExpression(pattern: pattern) else { return false }
+    return rx.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+}
+
 // MARK: - JSON helpers ([String: Any] everywhere, same shape as the Windows backend replies)
 
 typealias JD = [String: Any]
@@ -253,7 +258,7 @@ enum Util {
         return total
     }
     static func downloadsDir() -> String {
-        let d = home + "/Downloads"
+        let d = AppPaths.home + "/Downloads"
         return FileManager.default.fileExists(atPath: d) ? d : ""
     }
     static func openInFinder(_ path: String) {

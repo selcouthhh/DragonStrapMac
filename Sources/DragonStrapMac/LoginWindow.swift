@@ -13,6 +13,10 @@ final class LoginWindow: NSWindowController, WKNavigationDelegate {
     private var polling = false
     private var timer: Timer?
 
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
     init(onCookie: @escaping (String) -> Void, onClosed: @escaping () -> Void) {
         self.onCookie = onCookie
         self.onClosed = onClosed

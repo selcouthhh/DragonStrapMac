@@ -293,7 +293,10 @@ final class MainWindowController: NSObject, WKScriptMessageHandler, WKNavigation
     // MARK: navigation policy
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        let url = navigationAction.request.url
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.cancel)
+            return
+        }
         if url.isFileURL {
             decisionHandler(.allow)
             return
