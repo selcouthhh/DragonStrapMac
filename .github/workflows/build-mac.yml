@@ -28,6 +28,40 @@ jobs:
       - name: Build app bundle (arm64 via build.sh)
         run: bash ./build.sh
 
+      - name: Run backend self-test
+        env:
+          DRAGONSTRAP_HOME: ${{ runner.temp }}/ds-home
+          DRAGONSTRAP_UI: ${{ github.workspace }}/ui
+        run: .build/release/DragonStrapMac --selftest
+
+      - name: Independently parse Swift-written cookie jar (Python)
+        env:
+          DRAGONSTRAP_HOME: ${{ runner.temp }}/ds-home
+        run: |
+          python3 - <<'PYEOF'
+          import struct, os
+          path = os.path.join(os.environ["DRAGONSTRAP_HOME"], "Library/HTTPStorages/com.roblox.RobloxPlayer.binarycookies")
+          data = open(path, "rb").read()
+          assert data[:4] == b"cook", data[:4]
+          pages = struct.unpack(">I", data[4:8])[0]
+          sizes = [struct.unpack(">I", data[8+i*4:12+i*4])[0] for i in range(pages)]
+          off = 8 + pages * 4
+          found = {}
+          for ps in sizes:
+              page = data[off:off+ps]
+              count = struct.unpack("<I", page[4:8])[0]
+              for c in range(count):
+                  ro = struct.unpack("<I", page[8+c*4:12+c*4])[0]
+                  size = struct.unpack("<I", page[ro:ro+4])[0]
+                  rec = page[ro:ro+size]
+                  do, no, po, vo = [struct.unpack("<I", rec[16+i*4:20+i*4])[0] for i in range(4)]
+                  def cs(o): return rec[o:rec.index(b"\x00", o)].decode()
+                  found[cs(no)] = cs(vo)
+              off += ps
+          assert found.get(".ROBLOSECURITY") == "AAAA1111BBBB2222CCCC3333DDDD4444EEEE", found
+          print("PYCOOKIES PASS .ROBLOSECURITY round-trips through independent parser")
+          PYEOF
+
       - name: Make the binary universal (arm64 + x86_64)
         run: |
           set -euo pipefail

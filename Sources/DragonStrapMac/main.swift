@@ -489,6 +489,11 @@ func buildMainMenu() {
 
 // MARK: - entry point
 
+if CommandLine.arguments.contains("--selftest") {
+    let code = SelfTest.run()
+    exit(code)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

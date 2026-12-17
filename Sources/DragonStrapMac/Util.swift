@@ -103,10 +103,13 @@ func jdictAt(_ d: JD, _ k: String) -> JD { jdict(d[k]) }
 // MARK: - paths (macOS layout; DragonStrap's own data under Application Support/DragonStrap)
 
 enum AppPaths {
-    static var home: String { FileManager.default.homeDirectoryForCurrentUser.path }
+    // DRAGONSTRAP_HOME redirects every home-relative path (used by --selftest in CI).
+    static var home: String {
+        if let o = ProcessInfo.processInfo.environment["DRAGONSTRAP_HOME"], !o.isEmpty { return o }
+        return FileManager.default.homeDirectoryForCurrentUser.path
+    }
     static var support: String {
-        let base = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true).first ?? (home + "/Library/Application Support")
-        return base + "/DragonStrap"
+        home + "/Library/Application Support/DragonStrap"
     }
     static var appData: String { support }
     static var localData: String { support }
